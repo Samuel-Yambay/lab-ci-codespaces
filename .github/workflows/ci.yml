@@ -1,0 +1,41 @@
+name: CI Pipeline
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Clonar repositorio
+        uses: actions/checkout@v4
+
+      - name: Ejecutar comandos Linux y crear artefacto de prueba
+        run: |
+          echo "Iniciando CI..."
+          mkdir -p test-ci
+          cd test-ci
+          echo "Archivo creado desde pipeline CI" > archivo.txt
+          cat archivo.txt
+          echo "Verificando estructura del proyecto:"
+          ls -la ..
+
+      - name: Verificar artefacto generado
+        run: |
+          if grep -q "pipeline CI" test-ci/archivo.txt; then
+            echo "Artefacto verificado correctamente."
+          else
+            echo "Error: el artefacto no tiene el contenido esperado."
+            exit 1
+          fi
+
+      - name: Validar README.md obligatorio
+        run: |
+          if [ -s "README.md" ]; then
+            echo "Validacion exitosa: README.md existe y no esta vacio."
+          else
+            echo "Error: README.md no existe o esta vacio."
+            exit 1
+          fi
